@@ -45,10 +45,10 @@
 
     function render() {
       const {questions,updatedAt} = state;
-      const total = questions.reduce((sum, q) => sum + q.downloadCount, 0);
+      const total = Math.max(0,...questions.map(q => q.downloadCount));
       element("problem-total").textContent = questions.length;
       element("variant-total").textContent = questions.reduce((sum, q) => sum + q.variants.length, 0);
-      element("download-total").textContent = Math.floor(total / questions.length).toLocaleString("zh-CN");
+      element("download-total").textContent = total.toLocaleString("zh-CN");
       element("updated-at").textContent = updatedAt ? `统计更新 ${formatTime(updatedAt)}` : "尚无计数更新";
       grid.innerHTML = questions.map(question => {
         const versions = question.variants.map(variant => {

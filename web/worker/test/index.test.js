@@ -126,9 +126,9 @@ test("GET lists live variants with missing counter rows at zero; POST builds a r
 test("round two accepts only its designated app extensions and packages the canonical app bytes", async () => {
   const roundFolder = "第二轮作业题";
   const docs = new Map([["web/download-counts.md","unchanged"],["web/download-counts-round2.md",""]]);
-  const appNumbers = new Set([5,17]);
-  const assets = ["ps.jpg","pt.xlsx","Roster.xlsx","Temp2.xlsx"];
-  const names = Array.from({length:18},(_,index) => {
+  const appNumbers = new Set([5,17,22]);
+  const assets = ["ps.jpg","pt.xlsx","Roster.xlsx","Temp2.xlsx","pt0.mat","排课课程数据.xlsx"];
+  const names = Array.from({length:22},(_,index) => {
     const n = index+1;
     return `Q${n}_1.${appNumbers.has(n)?"mlapp":"m"}`;
   });
@@ -175,7 +175,7 @@ test("round two accepts only its designated app extensions and packages the cano
     const zip = await worker.fetch(request("download","POST"),env);
     assert.equal(zip.status,200);
     const entries = zipNames(Buffer.from(await zip.arrayBuffer()));
-    assert.equal(entries.length,22);
+    assert.equal(entries.length,28);
     for (const number of appNumbers) {
       const name = `Q${number}.mlapp`;
       assert.equal(entries.find(e => e.name === `${roundFolder}/${name}`).payload.toString(),`/canonical/${name}`);

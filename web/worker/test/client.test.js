@@ -37,7 +37,8 @@ test("both rounds package locally, with no scripts substituted for round two GUI
     })
   });
   const manifest = makeManifest("第一轮作业题","solutions",22,["餐盘.jpg","碱基对.txt","手机号.xlsx","A1.png","A2.png"]);
-  const second = makeManifest("第二轮作业题","round2-solutions",18,["ps.jpg","pt.xlsx","Roster.xlsx","Temp2.xlsx"],[5,17]);
+  const second = makeManifest("第二轮作业题","round2-solutions",22,["ps.jpg","pt.xlsx","Roster.xlsx","Temp2.xlsx","pt0.mat","排课课程数据.xlsx"],[5,17,22]);
+  for (const q of second.questions.slice(0,18)) q.downloadCount = 9;
   const assets = new Set([manifest,second].flatMap(m => [
     ...m.questions.map(q => `/matlab/${m.assetDirectory}/${q.variants[0].file}`),
     ...m.attachments.map(file => `/matlab/${m.assetDirectory}/${file}`)
@@ -71,6 +72,7 @@ test("both rounds package locally, with no scripts substituted for round two GUI
   runInNewContext(appSource,context);
   await new Promise(resolve => setImmediate(resolve));
 
+  assert.equal(getElement("download-total-round2").textContent,"9");
   const button = getElement("download-button");
   assert.equal(button.disabled,false);
   assert.equal(getElement("download-button-round2").disabled,false);
@@ -85,13 +87,13 @@ test("both rounds package locally, with no scripts substituted for round two GUI
   for (const name of ["餐盘.jpg","碱基对.txt","手机号.xlsx","A1.png","A2.png"]) assert.ok(names.includes(`第一轮作业题/${name}`));
   await getElement("download-button-round2").listeners.click();
   const secondNames = readZipNames(Buffer.from(await downloadedBlob.arrayBuffer()));
-  assert.equal(secondNames.length,22);
+  assert.equal(secondNames.length,28);
   for (const q of second.questions) {
     assert.ok(secondNames.includes(`${second.folder}/${q.variants[0].downloadName}`));
   }
   for (const file of second.attachments) assert.ok(secondNames.includes(`${second.folder}/${file}`));
   assert.ok(secondNames.every(name => name.startsWith(second.folder + "/")));
-  assert.ok(!secondNames.some(name => /\/Q(?:5|17)\.m$/.test(name)));
+  assert.ok(!secondNames.some(name => /\/Q(?:5|17|22)\.m$/.test(name)));
   assert.equal(requested.filter(path => path === "/matlab/manifest.json").length,1);
   assert.equal(requested.filter(path => path === "/matlab/round2-manifest.json").length,1);
   assert.ok(requested.every(path => path.startsWith("/matlab/")));
